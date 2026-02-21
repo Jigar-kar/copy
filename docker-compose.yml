@@ -1,0 +1,29 @@
+version: '3.9'
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  server:
+    build: ./server
+    env_file: .env.example
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mongodb
+
+  client:
+    build: ./client
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    ports:
+      - '5173:5173'
+    depends_on:
+      - server
+
+volumes:
+  mongo_data:
